@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://ba1hq5xbtjd17"]
+
+[ext_resource type="PackedScene" uid="uid://dv5kchxt306ea" path="res://systems/player/player.tscn" id="1_o5qli"]
+[ext_resource type="Texture2D" uid="uid://cywtoiihjpkf6" path="res://checker_black_512x512.png" id="2_0wfyh"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wanga"]
+size = Vector3(89.03406, 1, 232.1275)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tbgi4"]
+albedo_texture = ExtResource("2_0wfyh")
+uv1_scale = Vector3(100, 50, 100)
+
+[node name="Main" type="Node3D" unique_id=1197138636]
+
+[node name="Player" parent="." unique_id=1371910591 instance=ExtResource("1_o5qli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37389612, 4.1276016, 2.2031198)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=888577620]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1318019757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.453308, 1.4802113, -81.73746)
+shape = SubResource("BoxShape3D_wanga")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="StaticBody3D" unique_id=584712842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -65.369995)
+size = Vector3(64.003, 1, 188.9226)
+material = SubResource("StandardMaterial3D_tbgi4")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1813054933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.230875, 0)
+omni_range = 108.864
+omni_attenuation = -0.296
