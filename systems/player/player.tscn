@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dv5kchxt306ea"]
 
 [ext_resource type="Script" uid="uid://c3dd6w6iym4v4" path="res://systems/player/player_controller.gd" id="1_2anqx"]
+[ext_resource type="PackedScene" uid="uid://clkh0ie1y3ate" path="res://systems/interaction/interaction_controller.tscn" id="2_ktl23"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lswam"]
 radius = 0.4
@@ -29,3 +30,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.22955292)
 
 [node name="RayCast3D" type="RayCast3D" parent="Head/Eyes/Camera3D" unique_id=1730777856]
 target_position = Vector3(0, 0, -3.5)
+
+[node name="HoldSpot" type="Marker3D" parent="Head/Eyes/Camera3D" unique_id=18831811]
+
+[node name="InteractionController" parent="." unique_id=1418063925 instance=ExtResource("2_ktl23")]

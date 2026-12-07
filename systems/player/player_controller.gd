@@ -5,6 +5,7 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $Head/Eyes/Camera3D
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var raycast: RayCast3D = $Head/Eyes/Camera3D/RayCast3D
+@onready var hold_spot: Marker3D = $Head/Eyes/Camera3D/HoldSpot
 
 enum PlayerState {IDLE, WALKING, RUNNING, AIR, CARRYING}
 
@@ -19,12 +20,12 @@ const HEAD_BOB_WALK_SPEED: float = 14.0
 const HEAD_BOB_RUN_INTENSITY: float = 0.15
 const HEAD_BOB_WALK_INTENSITY: float = 0.05
 
-var mouse_input: Vector2
+var mouse_input: Vector2 = Vector2.ZERO
 var current_speed: float = 3.0
 var is_moving: bool = false
 var is_in_air: bool = false
-var input_direction: Vector2
-var direction: Vector3
+var input_direction: Vector2 = Vector2.ZERO
+var direction: Vector3 = Vector3.ZERO
 var player_state: PlayerState = PlayerState.IDLE
 var head_bobbing_current_intensity: float = 0.0
 var head_bobbing_vector: Vector2 = Vector2.ZERO
@@ -44,8 +45,8 @@ func _input(event: InputEvent) -> void:
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85), deg_to_rad(85))
 
 func _physics_process(delta: float) -> void:
-	updatePlayerState()
-	updateCamera(delta)
+	update_player_state()
+	update_camera(delta)
 
 	if not is_on_floor():
 		is_in_air = true
@@ -71,7 +72,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-func updatePlayerState() -> void:
+func update_player_state() -> void:
 	is_moving = (input_direction != Vector2.ZERO)
 
 	if not is_on_floor():
@@ -84,9 +85,9 @@ func updatePlayerState() -> void:
 		else:
 			player_state = PlayerState.WALKING
 
-	updatePlayerSpeed(player_state)
+	update_player_speed(player_state)
 
-func updatePlayerSpeed(_player_state: PlayerState) -> void:
+func update_player_speed(_player_state: PlayerState) -> void:
 	match _player_state:
 		PlayerState.WALKING, PlayerState.IDLE, PlayerState.AIR:
 			current_speed = WALK_SPEED
@@ -95,7 +96,7 @@ func updatePlayerSpeed(_player_state: PlayerState) -> void:
 		PlayerState.CARRYING:
 			current_speed = WALK_SPEED * 0.7
 
-func updateCamera(delta: float) -> void:
+func update_camera(delta: float) -> void:
 	var lerp_weight := 1.0 - exp(-LERP_SPEED * delta)
 
 	if player_state == PlayerState.AIR:
