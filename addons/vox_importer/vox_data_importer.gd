@@ -129,6 +129,7 @@ func _import(source_file: String, save_path: String, _options: Dictionary, _plat
 	data.voxels = converted
 	data.palette = palette
 	data.palette_emission = emission
+	data.static_mesh = VoxelGreedyMesher.build_mesh(data, 1.0, false)
 
 	return ResourceSaver.save(data, "%s.%s" % [save_path, _get_save_extension()])
 

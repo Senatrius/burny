@@ -6,6 +6,7 @@ class_name VoxelModelData extends Resource
 @export var voxels: PackedByteArray = PackedByteArray()
 @export var palette: PackedColorArray = PackedColorArray()
 @export var palette_emission: PackedFloat32Array = PackedFloat32Array()
+@export var static_mesh: ArrayMesh
 
 func get_voxel_count() -> int:
 	return voxels.size() / 4

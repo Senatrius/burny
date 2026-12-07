@@ -2,6 +2,22 @@
 
 [ext_resource type="PackedScene" uid="uid://dv5kchxt306ea" path="res://systems/player/player.tscn" id="1_o5qli"]
 [ext_resource type="Texture2D" uid="uid://cywtoiihjpkf6" path="res://checker_black_512x512.png" id="2_0wfyh"]
+[ext_resource type="PackedScene" uid="uid://i4v4ayes12q4" path="res://scenes/node_3d.tscn" id="3_sugp2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sugp2"]
+sky_top_color = Color(0.009769575, 0.014749108, 0.023307472, 1)
+sky_horizon_color = Color(0.014364846, 0.015609729, 0.01774932, 1)
+ground_bottom_color = Color(0, 0, 0, 1)
+ground_horizon_color = Color(0.014364846, 0.015609729, 0.01774932, 1)
+
+[sub_resource type="Sky" id="Sky_jyhfs"]
+sky_material = SubResource("ProceduralSkyMaterial_sugp2")
+
+[sub_resource type="Environment" id="Environment_tbgi4"]
+background_mode = 2
+sky = SubResource("Sky_jyhfs")
+ambient_light_energy = 0.0
+tonemap_mode = 3
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wanga"]
 size = Vector3(89.03406, 1, 232.1275)
@@ -11,6 +27,14 @@ albedo_texture = ExtResource("2_0wfyh")
 uv1_scale = Vector3(100, 50, 100)
 
 [node name="Main" type="Node3D" unique_id=1197138636]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=819185953]
+environment = SubResource("Environment_tbgi4")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=775816006]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.0
+shadow_enabled = true
 
 [node name="Player" parent="." unique_id=1371910591 instance=ExtResource("1_o5qli")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37389612, 4.1276016, 2.2031198)
@@ -27,6 +51,11 @@ size = Vector3(64.003, 1, 188.9226)
 material = SubResource("StandardMaterial3D_tbgi4")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1813054933]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.230875, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1641426, 1.4950619, -6.947821)
+light_color = Color(0.6187746, 0.5289321, 0.35444736, 1)
+light_energy = 4.077
 omni_range = 108.864
-omni_attenuation = -0.296
+omni_attenuation = 0.039
+
+[node name="Node3D" parent="." unique_id=1032013893 instance=ExtResource("3_sugp2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1804094, 0.47682786, -6.7675276)

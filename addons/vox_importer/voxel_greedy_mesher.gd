@@ -138,6 +138,13 @@ static func build_mesh(data: VoxelModelData, voxel_size: float = 1.0, centered: 
 	arrays[Mesh.ARRAY_INDEX] = indices
 
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.albedo_color = Color.WHITE
+	material.roughness = 1.0
+
+	result.surface_set_material(0, material)
 	return result
 
 static func _append_quad(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, uvs: PackedVector2Array, indices: PackedInt32Array, axis: int, positive: bool, plane: int, u_axis: int, v_axis: int, u: int, v: int, width: int, height: int, voxel_size: float, origin_offset: Vector3, face_color: Color) -> void:

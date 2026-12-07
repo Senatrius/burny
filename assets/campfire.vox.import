@@ -1,0 +1,14 @@
+[remap]
+
+importer="combustion.vox_data"
+type="Resource"
+uid="uid://co4u32jqfsua"
+path="res://.godot/imported/campfire.vox-f1905c3db377d512abb23e96693eb68b.res"
+
+[deps]
+
+source_file="res://assets/campfire.vox"
+dest_files=["res://.godot/imported/campfire.vox-f1905c3db377d512abb23e96693eb68b.res"]
+
+[params]
+
