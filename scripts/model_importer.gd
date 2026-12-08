@@ -66,4 +66,4 @@ func _fit_collision() -> void:
 		box.size = aabb.size
 		fit_collision_shape.shape = box
 
-	fit_collision_shape.transform = transform.translated_local(aabb.get_center())
+	fit_collision_shape.position = aabb.get_center()

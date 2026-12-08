@@ -7,18 +7,11 @@
 [ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="5_534lr"]
 [ext_resource type="Resource" uid="uid://dx1h6yljmmm4v" path="res://scripts/resources/materials/dry_wood.tres" id="6_ea43s"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_a2blq"]
-size = Vector3(0.5, 0.1, 0.1)
-
 [sub_resource type="MultiMesh" id="MultiMesh_534lr"]
 
 [node name="Stick" type="RigidBody3D" unique_id=1928749244]
 mass = 0.6
 script = ExtResource("1_liuo2")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1392693606]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_a2blq")
 
 [node name="InteractionComponent" parent="." unique_id=663046670 node_paths=PackedStringArray("object_ref") instance=ExtResource("3_interact")]
 object_ref = NodePath("..")

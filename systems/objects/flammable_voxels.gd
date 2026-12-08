@@ -95,6 +95,12 @@ func _ready() -> void:
 func build() -> void:
 	_count = model.get_voxel_count()
 	var size := model.size
+	var color_to_material := {}
+
+	for mat in materials:
+		if mat != null:
+			for c in mat.colors:
+				color_to_material[c.to_html()] = mat
 
 	_alive.resize(_count)
 	_burning.resize(_count)
@@ -129,10 +135,12 @@ func build() -> void:
 		_pos[i] = (Vector3(p) + Vector3(0.5, 0.5, 0.5) - pivot) * voxel_size
 		_alive[i] = 1
 
-		var mi := (model.get_palette_index(i) - 1) / slots_per_material
-		var mat: BurnMaterial = materials[mi] if mi >= 0 and mi < materials.size() else null
+		var palette_idx := model.get_palette_index(i)
+		var voxel_color := model.palette[palette_idx]
+		var mat: BurnMaterial = color_to_material.get(voxel_color.to_html())
+
 		if mat != null:
-			_material_index[i] = mi
+			_material_index[i] = palette_idx
 			_fuel[i] = mat.fuel_seconds
 			_max_fuel[i] = mat.fuel_seconds
 			_ignition[i] = mat.ignition_heat
@@ -185,11 +193,8 @@ func get_alive_count() -> int:
 func is_alive(i: int) -> bool:
 	return _alive[i] == 1
 
-
-## Position of voxel i in this node's local space.
 func get_local_position(i: int) -> Vector3:
 	return _pos[i]
-
 
 func copy_settings_from(other: BurnableVoxels) -> void:
 	for prop in SETTINGS:
@@ -369,7 +374,18 @@ func _gather_sources() -> int:
 func _burn_out(i: int) -> void:
 	if _debris != null and _rng.randf() < ash_chance:
 		_debris.spawn(to_global(_pos[i]), _random_kick(0.15), ash_color.srgb_to_linear(), 0.0, 0.0)
-	voxel_burnt_out.emit(to_global(_pos[i]), materials[_material_index[i]])
+
+	var mat: BurnMaterial = null
+
+	if _material_index[i] != NO_MATERIAL:
+		var voxel_color := model.palette[_material_index[i]]
+
+		for m in materials:
+			if m != null and voxel_color.to_html() in m.colors.map(func(c): return c.to_html()):
+				mat = m
+				break
+
+	voxel_burnt_out.emit(to_global(_pos[i]), mat)
 	_remove(i)
 
 

@@ -1,6 +1,7 @@
 class_name BurnMaterial extends Resource
 
 @export var display_name: String
+@export var colors: Array[Color] = []
 @export_range(0.0, 1.5, 0.01) var ignition_heat: float = 0.45
 @export_range(0.0, 60.0, 0.1) var fuel_seconds: float = 4.0
 @export_range(0.0, 5.0, 0.01) var burn_heat: float = 0.9

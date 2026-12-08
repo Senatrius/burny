@@ -42,7 +42,9 @@ void fragment() {
 	float t = clamp((heat - glow_start) / max(glow_full - glow_start, 0.001), 0.0, 1.0);
 	float wave = 0.5 + 0.5 * sin(TIME * flicker_speed + v_seed * 6.2831);
 	float flicker = 1.0 - flicker_amount * burning * wave;
-	vec3 hot = heat_color(t) * t * t * flicker;
+	float glow_intensity = burning * pow(t, 2.0);
+
+	vec3 hot = heat_color(t) * glow_intensity * flicker;
 	vec3 authored = COLOR.rgb * v_burn.a;
 	EMISSION = (hot + authored) * emission_energy;
 }
