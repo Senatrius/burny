@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://b62lspk4j0a8f"]
 
-[ext_resource type="Script" uid="uid://c6y6soys4njce" path="res://scripts/model_importer.gd" id="1_model"]
 [ext_resource type="Script" uid="uid://cby2o1pon7gno" path="res://systems/objects/flammable_body.gd" id="1_xy5nb"]
 [ext_resource type="Resource" uid="uid://w81l6g4q050d" path="res://assets/log.vox" id="2_vox"]
 [ext_resource type="PackedScene" uid="uid://b2mql8regwthi" path="res://systems/interaction/interaction_component.tscn" id="3_interact"]
@@ -11,15 +10,11 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_85lyr"]
 size = Vector3(1.2, 0.25, 0.25)
 
+[sub_resource type="MultiMesh" id="MultiMesh_6qx5b"]
+
 [node name="Log" type="RigidBody3D" unique_id=1924196470]
 mass = 2.0
 script = ExtResource("1_xy5nb")
-
-[node name="VoxelModel" type="Node3D" parent="." unique_id=861282244 node_paths=PackedStringArray("fit_collision_shape")]
-script = ExtResource("1_model")
-data = ExtResource("2_vox")
-voxel_size = 0.05
-fit_collision_shape = NodePath("../CollisionShape3D")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=525664083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
@@ -29,7 +24,8 @@ shape = SubResource("BoxShape3D_85lyr")
 object_ref = NodePath("..")
 interaction_type = 1
 
-[node name="FlammableVoxels" type="Node3D" parent="." unique_id=602226703]
+[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="." unique_id=1643587154]
+multimesh = SubResource("MultiMesh_6qx5b")
 script = ExtResource("5_rwey3")
 model = ExtResource("2_vox")
 materials = Array[ExtResource("6_t68c6")]([ExtResource("7_wj5u6")])

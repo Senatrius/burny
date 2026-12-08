@@ -10,8 +10,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform float emission_energy : hint_range(0.0, 20.0) = 4.0;
 // Heat where glow starts, and where it reaches full brightness.
-uniform float glow_start : hint_range(0.0, 1.5) = 0.25;
-uniform float glow_full : hint_range(0.0, 1.5) = 1.1;
+uniform float glow_start : hint_range(0.0, 1.5) = 0.5;
+uniform float glow_full : hint_range(0.0, 1.5) = 1.5;
 uniform vec3 char_color : source_color = vec3(0.05, 0.045, 0.04);
 uniform float flicker_speed = 8.0;
 uniform float flicker_amount : hint_range(0.0, 1.0) = 0.35;

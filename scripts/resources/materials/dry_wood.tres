@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_pfuew")
 display_name = "Dry Wood"
-ignition_heat = 0.77
-fuel_seconds = 2.4
-burn_heat = 1.47
+ignition_heat = 0.53
+fuel_seconds = 12.4
+burn_heat = 0.86
 conductivity = 0.8
 cooling = 0.32
 metadata/_custom_type_script = "uid://dcql3034mc68g"
