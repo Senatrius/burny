@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://c6y6soys4njce" path="res://scripts/model_importer.gd" id="1_model"]
+[ext_resource type="Resource" path="res://assets/stick.vox" id="2_vox"]
+[ext_resource type="PackedScene" uid="uid://b2mql8regwthi" path="res://systems/interaction/interaction_component.tscn" id="3_interact"]
+
+[node name="Stick" type="RigidBody3D"]
+mass = 0.6
+
+[node name="VoxelModel" type="Node3D" parent="." node_paths=PackedStringArray("fit_collision_shape")]
+script = ExtResource("1_model")
+data = ExtResource("2_vox")
+voxel_size = 0.05
+fit_collision_shape = NodePath("../CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+
+[node name="InteractionComponent" parent="." node_paths=PackedStringArray("object_ref") instance=ExtResource("3_interact")]
+object_ref = NodePath("..")
+interaction_type = 1

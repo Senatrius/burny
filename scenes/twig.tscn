@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bghm1jkf4vaw8"]
+
+[ext_resource type="Script" uid="uid://c6y6soys4njce" path="res://scripts/model_importer.gd" id="1_s54wi"]
+[ext_resource type="Resource" uid="uid://dkx7r8fhlfkc4" path="res://assets/twig.vox" id="2_mqxni"]
+[ext_resource type="PackedScene" uid="uid://b2mql8regwthi" path="res://systems/interaction/interaction_component.tscn" id="3_h75tk"]
+
+[node name="Twig" type="Node3D" unique_id=356837878]
+script = ExtResource("1_s54wi")
+data = ExtResource("2_mqxni")
+
+[node name="InteractionComponent" parent="." unique_id=578441251 node_paths=PackedStringArray("object_ref") instance=ExtResource("3_h75tk")]
+object_ref = NodePath("..")
+interaction_type = 1

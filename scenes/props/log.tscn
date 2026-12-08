@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://b62lspk4j0a8f"]
+
+[ext_resource type="Script" uid="uid://c6y6soys4njce" path="res://scripts/model_importer.gd" id="1_model"]
+[ext_resource type="Script" uid="uid://cby2o1pon7gno" path="res://systems/objects/flammable_body.gd" id="1_xy5nb"]
+[ext_resource type="Resource" uid="uid://w81l6g4q050d" path="res://assets/log.vox" id="2_vox"]
+[ext_resource type="PackedScene" uid="uid://b2mql8regwthi" path="res://systems/interaction/interaction_component.tscn" id="3_interact"]
+[ext_resource type="Script" uid="uid://bcnbl7gic32wm" path="res://systems/objects/flammable_voxels.gd" id="5_rwey3"]
+[ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="6_t68c6"]
+[ext_resource type="Resource" uid="uid://dx1h6yljmmm4v" path="res://scripts/resources/materials/dry_wood.tres" id="7_wj5u6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_85lyr"]
+size = Vector3(1.2, 0.25, 0.25)
+
+[node name="Log" type="RigidBody3D" unique_id=1924196470]
+mass = 2.0
+script = ExtResource("1_xy5nb")
+
+[node name="VoxelModel" type="Node3D" parent="." unique_id=861282244 node_paths=PackedStringArray("fit_collision_shape")]
+script = ExtResource("1_model")
+data = ExtResource("2_vox")
+voxel_size = 0.05
+fit_collision_shape = NodePath("../CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=525664083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+shape = SubResource("BoxShape3D_85lyr")
+
+[node name="InteractionComponent" parent="." unique_id=331697921 node_paths=PackedStringArray("object_ref") instance=ExtResource("3_interact")]
+object_ref = NodePath("..")
+interaction_type = 1
+
+[node name="FlammableVoxels" type="Node3D" parent="." unique_id=602226703]
+script = ExtResource("5_rwey3")
+model = ExtResource("2_vox")
+materials = Array[ExtResource("6_t68c6")]([ExtResource("7_wj5u6")])

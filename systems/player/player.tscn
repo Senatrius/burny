@@ -32,5 +32,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.22955292)
 target_position = Vector3(0, 0, -3.5)
 
 [node name="HoldSpot" type="Marker3D" parent="Head/Eyes/Camera3D" unique_id=18831811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -1.3)
 
 [node name="InteractionController" parent="." unique_id=1418063925 instance=ExtResource("2_ktl23")]
+hold_to_carry = true

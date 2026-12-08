@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://i4v4ayes12q4"]
-
-[ext_resource type="Script" uid="uid://c6y6soys4njce" path="res://scripts/model_importer.gd" id="1_ns6u7"]
-[ext_resource type="Resource" uid="uid://co4u32jqfsua" path="res://assets/campfire.vox" id="2_5t4e2"]
-
-[node name="Node3D" type="Node3D" unique_id=1032013893]
-script = ExtResource("1_ns6u7")
-data = ExtResource("2_5t4e2")
