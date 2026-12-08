@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BurnMaterial" format=3 uid="uid://dx1h6yljmmm4v"]
+
+[ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="1_pfuew"]
+
+[resource]
+script = ExtResource("1_pfuew")
+display_name = "Dry Wood"
+ignition_heat = 0.77
+fuel_seconds = 2.4
+burn_heat = 1.47
+conductivity = 0.8
+cooling = 0.32
+metadata/_custom_type_script = "uid://dcql3034mc68g"
