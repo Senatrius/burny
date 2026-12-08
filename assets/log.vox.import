@@ -1,0 +1,14 @@
+[remap]
+
+importer="combustion.vox_data"
+type="Resource"
+uid="uid://w81l6g4q050d"
+path="res://.godot/imported/log.vox-be1578e599d65c0a8a37faa7ecabeefe.res"
+
+[deps]
+
+source_file="res://assets/log.vox"
+dest_files=["res://.godot/imported/log.vox-be1578e599d65c0a8a37faa7ecabeefe.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="combustion.vox_data"
+type="Resource"
+uid="uid://bo732i2bv1uvd"
+path="res://.godot/imported/stick.vox-d1c69d048e489b41c3783fb3b2284f1e.res"
+
+[deps]
+
+source_file="res://assets/stick.vox"
+dest_files=["res://.godot/imported/stick.vox-d1c69d048e489b41c3783fb3b2284f1e.res"]
+
+[params]
+
