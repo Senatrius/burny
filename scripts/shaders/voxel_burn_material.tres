@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://jhg5ixosd6ow"]
+
+[ext_resource type="Shader" uid="uid://67dmva5shqpq" path="res://scripts/shaders/voxel_burn.gdshader" id="1_burn"]
+
+[resource]
+shader = ExtResource("1_burn")
