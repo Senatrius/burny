@@ -13,4 +13,5 @@ burn_heat = 0.0
 conductivity = 0.0
 absorption = 0.0
 cooling = 3.0
+can_be_burned = false
 metadata/_custom_type_script = "uid://dcql3034mc68g"

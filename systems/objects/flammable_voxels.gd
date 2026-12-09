@@ -100,6 +100,7 @@ func build() -> void:
 	slot_to_material.resize(256)
 	var color_to_material := {}
 	var active_materials: Array[BurnMaterial] = []
+	var jitter := _rng.randf_range(0.75, 1.25)
 
 	if palette_profile != null:
 		active_materials.append_array(palette_profile.materials)
@@ -156,16 +157,17 @@ func build() -> void:
 			mat = color_to_material.get(model.palette[palette_index].to_html())
 
 		if mat != null:
+			var is_flammable: bool = mat.can_burn and mat.fuel_seconds > 0.0
 			_fuel[i] = mat.fuel_seconds
-			_max_fuel[i] = mat.fuel_seconds
-			_ignition[i] = mat.ignition_heat
+			_max_fuel[i] = mat.fuel_seconds * jitter
+			_ignition[i] = mat.ignition_heat * jitter
 			_burn_heat[i] = mat.burn_heat
-			_conductivity[i] = mat.conductivity
+			_conductivity[i] = mat.conductivity * jitter
 			_cooling[i] = mat.cooling
 			_absorption[i] = mat.absorption
 			_voxel_materials[i] = mat
 
-			if mat.fuel_seconds > 0.0:
+			if is_flammable:
 				_flammable_left += 1
 		else:
 			_fuel[i] = 0.0

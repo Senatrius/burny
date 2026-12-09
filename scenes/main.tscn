@@ -140,6 +140,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3043966, 0.5000019, -6.060
 [node name="VoxelPool" type="MultiMeshInstance3D" parent="." unique_id=103608432]
 multimesh = SubResource("MultiMesh_o6xl0")
 script = ExtResource("6_tefeu")
+voxel_size = 0.03
 
 [node name="EmberParticles" type="GPUParticles3D" parent="VoxelPool" unique_id=353815838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1400046, 0)

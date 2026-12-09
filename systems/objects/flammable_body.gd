@@ -114,6 +114,12 @@ func _on_island_split_off(indices: PackedInt32Array) -> void:
 	body.collision_mask = collision_mask
 	body.physics_material_override = physics_material_override
 
+	var src_interact := InteractionComponent.find_on(self)
+	if src_interact != null:
+		var new_interact := InteractionComponent.new()
+		new_interact.copy_settings_from(src_interact)
+		body.add_child(new_interact)
+
 	var piece_voxels := BurnableVoxels.new()
 	piece_voxels.copy_settings_from(voxels)
 	piece_voxels.model = piece["model"]
