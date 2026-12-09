@@ -13,9 +13,7 @@
 mass = 0.6
 script = ExtResource("1_liuo2")
 
-[node name="InteractionComponent" parent="." unique_id=663046670 node_paths=PackedStringArray("object_ref") instance=ExtResource("3_interact")]
-object_ref = NodePath("..")
-interaction_type = 1
+[node name="InteractionComponent" parent="." unique_id=663046670 instance=ExtResource("3_interact")]
 
 [node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="." unique_id=793729464]
 multimesh = SubResource("MultiMesh_534lr")

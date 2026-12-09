@@ -2,10 +2,9 @@ class_name VoxelDebrisPool
 extends MultiMeshInstance3D
 
 const GROUP := &"voxel_debris"
-const STRIDE := 20
-const COLOR_OFFSET := 12
-const CUSTOM_OFFSET := 16
-const DEFAULT_SHADER := preload("res://scripts/shaders/voxel_burn.gdshader")
+const STRIDE := BurnableVoxels.STRIDE
+const COLOR_OFFSET := BurnableVoxels.COLOR_OFFSET
+const CUSTOM_OFFSET := BurnableVoxels.CUSTOM_OFFSET
 
 @export var capacity: int = 512
 @export var voxel_size: float = 0.05
@@ -57,24 +56,14 @@ func _ready() -> void:
 	_active.resize(capacity)
 	_active.fill(0)
 
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.use_custom_data = true
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE * voxel_size
-	mm.mesh = box
-	mm.instance_count = capacity
+	multimesh = BurnableVoxels.create_multimesh(capacity, voxel_size)
 	_buffer.resize(capacity * STRIDE)
 	_buffer.fill(0.0)
-	mm.buffer = _buffer
-	multimesh = mm
+	multimesh.buffer = _buffer
 	custom_aabb = AABB(Vector3(-100, -100, -100), Vector3(200, 200, 200))
 
 	if material_override == null:
-		var mat := ShaderMaterial.new()
-		mat.shader = DEFAULT_SHADER
-		material_override = mat
+		material_override = BurnableVoxels.BURN_MATERIAL
 
 func spawn(world_position: Vector3, velocity: Vector3, color: Color, heat: float, charred: float) -> void:
 	var i := _next
@@ -187,13 +176,12 @@ func _write(i: int, p: Vector3, piece_scale: float) -> void:
 	var c := b + CUSTOM_OFFSET
 	_buffer[c] = _heat[i]
 	_buffer[c + 1] = _char[i]
-	_buffer[c + 2] = 1.0 if _heat[i] > 0.5 else 0.0  # still flickering
+	_buffer[c + 2] = 1.0 if _heat[i] > 0.5 else 0.0
 	_buffer[c + 3] = 0.0
 
 func _deactivate(i: int) -> void:
 	_active[i] = 0
 	_active_count -= 1
-	print("picked up an ember")
 	var b := i * STRIDE
 	for t in 12:
 		_buffer[b + t] = 0.0

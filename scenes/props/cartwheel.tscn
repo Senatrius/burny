@@ -11,9 +11,7 @@
 mass = 2.0
 script = ExtResource("1_1qo4i")
 
-[node name="InteractionComponent" parent="." unique_id=331697921 node_paths=PackedStringArray("object_ref") instance=ExtResource("2_joesc")]
-object_ref = NodePath("..")
-interaction_type = 1
+[node name="InteractionComponent" parent="." unique_id=331697921 instance=ExtResource("2_joesc")]
 
 [node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="." unique_id=1643587154]
 multimesh = SubResource("MultiMesh_6qx5b")

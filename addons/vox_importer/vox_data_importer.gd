@@ -1,7 +1,5 @@
 @tool
 extends EditorImportPlugin
-# Format reference:
-# https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt
 
 const VoxData := preload("voxel_model_data.gd")
 

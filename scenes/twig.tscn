@@ -8,6 +8,4 @@
 script = ExtResource("1_s54wi")
 data = ExtResource("2_mqxni")
 
-[node name="InteractionComponent" parent="." unique_id=578441251 node_paths=PackedStringArray("object_ref") instance=ExtResource("3_h75tk")]
-object_ref = NodePath("..")
-interaction_type = 1
+[node name="InteractionComponent" parent="." unique_id=578441251 instance=ExtResource("3_h75tk")]

@@ -6,7 +6,7 @@ extends RigidBody3D
 @export_range(0.0, 2.0, 0.01) var collision_refresh_interval: float = 0.3
 
 var voxels: BurnableVoxels
-var bricks: Dictionary = {}  # Vector3i brick -> CollisionShape3D
+var bricks: Dictionary[Vector3i, CollisionShape3D] = {}
 var dirty := false
 var refresh_timer := 0.0
 
@@ -114,11 +114,10 @@ func _on_island_split_off(indices: PackedInt32Array) -> void:
 	body.collision_mask = collision_mask
 	body.physics_material_override = physics_material_override
 
-	var src_interact := InteractionComponent.find_on(self)
-	if src_interact != null:
-		var new_interact := InteractionComponent.new()
-		new_interact.copy_settings_from(src_interact)
-		body.add_child(new_interact)
+	var carry := InteractionComponent.find_on(self)
+
+	if carry != null:
+		body.add_child(carry.duplicate())
 
 	var piece_voxels := BurnableVoxels.new()
 	piece_voxels.copy_settings_from(voxels)

@@ -10,4 +10,3 @@ class_name BurnMaterial extends Resource
 @export_range(0.0, 2.5, 0.01) var conductivity: float = 0.6
 @export_range(0.0, 1.0, 0.01) var absorption: float = 1.0
 @export_range(0.0, 3.0, 0.01) var cooling: float = 0.35
-@export var can_burn: bool = true

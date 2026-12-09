@@ -5,14 +5,8 @@ extends Resource
 const PALETTE_SIZE := 256
 const NO_PALETTE_INDEX := 0
 
-## Each BurnMaterial maps to the explicit VOX palette indices that use it.
-## Example: Wood -> [1, 6, 10], Stone -> [29, 46].
-## These are original VOX indices, not compacted indices or slot counts.
 @export var palette_groups: Dictionary[BurnMaterial, PackedInt32Array] = {}
 
-
-## Builds a 256-entry lookup table for fast per-voxel material resolution.
-## Unassigned palette entries remain null and are treated as non-burning.
 func populate_lookup(lookup: Array[BurnMaterial]) -> void:
 	lookup.resize(PALETTE_SIZE)
 	lookup.fill(null)

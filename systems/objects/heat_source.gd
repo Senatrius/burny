@@ -11,7 +11,7 @@ extends Node3D
 @export var reaction_speed: float = 2.0
 
 @export_group("Visual Feedback")
-@export var linked_light: OmniLight3D
+@export var linked_light: FireFlicker
 @export var max_light_energy: float = 4.0
 
 var heat_radius: float = 1.5
@@ -53,5 +53,5 @@ func _process(delta: float) -> void:
 
 	if linked_light:
 		var target_light := (0.5 + target_intensity) * max_light_energy
-		linked_light.light_energy = lerpf(linked_light.light_energy, target_light, delta * reaction_speed)
+		linked_light.base_energy = lerpf(linked_light.base_energy, target_light, delta * reaction_speed)
 		linked_light.omni_range = lerpf(linked_light.omni_range, target_radius + 2.0, delta * reaction_speed)

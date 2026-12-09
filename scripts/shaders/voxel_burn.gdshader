@@ -1,13 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
-// Per-instance data written by BurnableVoxels every simulation tick:
-//   INSTANCE_CUSTOM.r = heat (0..1.5)
-//   INSTANCE_CUSTOM.g = char (0 = fresh, 1 = fully burnt)
-//   INSTANCE_CUSTOM.b = burning (0 or 1)
-//   INSTANCE_CUSTOM.a = authored emission
-// COLOR carries the voxel's palette colour.
-
 uniform float emission_energy : hint_range(0.0, 20.0) = 1.0;
 uniform float glow_start : hint_range(0.0, 1.5) = .8;
 uniform float glow_full : hint_range(0.0, 1.5) = 1.1;
@@ -17,12 +10,10 @@ uniform float flicker_amount : hint_range(0.0, 1.0) = 0.35;
 
 varying vec4 v_burn;
 varying float v_seed;
-varying vec3 v_local_pos;
 
 void vertex() {
 	v_burn = INSTANCE_CUSTOM;
 	v_seed = fract(sin(float(INSTANCE_ID) * 12.9898) * 43758.5453);
-	v_local_pos = MODEL_MATRIX[3].xyz;
 }
 
 vec3 ember_color(float t) {

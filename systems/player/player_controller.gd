@@ -1,128 +1,92 @@
 extends CharacterBody3D
 
+enum PlayerState {IDLE, WALKING, RUNNING, AIR}
+
+const WALK_SPEED := 3.0
+const RUN_SPEED := 5.0
+const CARRY_SPEED_SCALE := 0.7
+const JUMP_VELOCITY := 5.5
+const RISE_GRAVITY_SCALE := 2.0
+const FALL_GRAVITY_SCALE := 3.0
+const CAM_SENSITIVITY := 0.2
+const FOV := 78.75
+const LERP_SPEED := 10.0
+const WALK_HEAD_HEIGHT := 1.8
+const RUN_HEAD_HEIGHT := 1.75
+const HEAD_BOB_WALK_SPEED := 14.0
+const HEAD_BOB_RUN_SPEED := 22.0
+const HEAD_BOB_WALK_INTENSITY := 0.05
+const HEAD_BOB_RUN_INTENSITY := 0.15
+
 @onready var head: Node3D = $Head
 @onready var eyes: Node3D = $Head/Eyes
 @onready var camera: Camera3D = $Head/Eyes/Camera3D
-@onready var collision_shape: CollisionShape3D = $CollisionShape3D
-@onready var raycast: RayCast3D = $Head/Eyes/Camera3D/RayCast3D
-@onready var hold_spot: Marker3D = $Head/Eyes/Camera3D/HoldSpot
+@onready var interaction: InteractionController = $InteractionController
 
-enum PlayerState {IDLE, WALKING, RUNNING, AIR, CARRYING}
-
-const WALK_SPEED: float = 3.0
-const RUN_SPEED: float = 5.0
-const JUMP_VELOCITY: float = 5.5
-const CAM_SENSITIVITY: float = 0.2
-const FOV: int = 75
-const LERP_SPEED: float = 10.0
-const HEAD_BOB_RUN_SPEED: float = 22.0
-const HEAD_BOB_WALK_SPEED: float = 14.0
-const HEAD_BOB_RUN_INTENSITY: float = 0.15
-const HEAD_BOB_WALK_INTENSITY: float = 0.05
-
-var mouse_input: Vector2 = Vector2.ZERO
-var current_speed: float = 3.0
-var is_moving: bool = false
-var is_in_air: bool = false
-var input_direction: Vector2 = Vector2.ZERO
-var direction: Vector3 = Vector3.ZERO
-var player_state: PlayerState = PlayerState.IDLE
-var head_bobbing_current_intensity: float = 0.0
-var head_bobbing_vector: Vector2 = Vector2.ZERO
-var head_bobbing_index: float = 0.0
+var player_state := PlayerState.IDLE
+var input_direction := Vector2.ZERO
+var direction := Vector3.ZERO
+var head_bob_index := 0.0
+var head_bob_intensity := 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	camera.fov = FOV
 
 func _input(event: InputEvent) -> void:
-	if Input.is_action_just_pressed("exit"):
+	if event.is_action_pressed("exit"):
 		get_tree().quit()
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		mouse_input = event.relative
-		rotate_y(deg_to_rad(-mouse_input.x * CAM_SENSITIVITY))
-		head.rotate_x(deg_to_rad(-mouse_input.y * CAM_SENSITIVITY))
-		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85), deg_to_rad(85))
+		rotate_y(deg_to_rad(-event.relative.x * CAM_SENSITIVITY))
+		head.rotate_x(deg_to_rad(-event.relative.y * CAM_SENSITIVITY))
+		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 func _physics_process(delta: float) -> void:
-	update_player_state()
-	update_camera(delta)
-
-	if not is_on_floor():
-		is_in_air = true
-		velocity += get_gravity() * delta
-
-		if velocity.y < 0:
-			velocity += get_gravity() * delta * 2.0
-		else:
-			velocity += get_gravity() * delta
-
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+	var weight := 1.0 - exp(-LERP_SPEED * delta)
 
 	input_direction = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
-	direction = lerp(direction, (transform.basis * Vector3(input_direction.x, 0, input_direction.y)).normalized(), delta*10.0)
+	update_player_state()
+	update_camera(delta, weight)
 
-	if direction:
-		velocity.x = direction.x * current_speed
-		velocity.z = direction.z * current_speed
-	else:
-		velocity.x = move_toward(velocity.x, 0, current_speed * delta * 10.0)
-		velocity.z = move_toward(velocity.z, 0, current_speed * delta * 10.0)
+	if not is_on_floor():
+		velocity += get_gravity() * delta * (FALL_GRAVITY_SCALE if velocity.y < 0.0 else RISE_GRAVITY_SCALE)
+	elif Input.is_action_just_pressed("jump"):
+		velocity.y = JUMP_VELOCITY
+
+	var speed := RUN_SPEED if player_state == PlayerState.RUNNING else WALK_SPEED
+
+	if interaction.is_holding():
+		speed *= CARRY_SPEED_SCALE
+
+	direction = direction.lerp((transform.basis * Vector3(input_direction.x, 0.0, input_direction.y)).normalized(), weight)
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
 
 	move_and_slide()
 
 func update_player_state() -> void:
-	is_moving = (input_direction != Vector2.ZERO)
-
 	if not is_on_floor():
 		player_state = PlayerState.AIR
+	elif input_direction == Vector2.ZERO:
+		player_state = PlayerState.IDLE
+	elif Input.is_action_pressed("run"):
+		player_state = PlayerState.RUNNING
 	else:
-		if not is_moving:
-			player_state = PlayerState.IDLE
-		elif Input.is_action_pressed("run"):
-			player_state = PlayerState.RUNNING
-		else:
-			player_state = PlayerState.WALKING
+		player_state = PlayerState.WALKING
 
-	update_player_speed(player_state)
+func update_camera(delta: float, weight: float) -> void:
+	if player_state != PlayerState.AIR:
+		var running := player_state == PlayerState.RUNNING
 
-func update_player_speed(_player_state: PlayerState) -> void:
-	match _player_state:
-		PlayerState.WALKING, PlayerState.IDLE, PlayerState.AIR:
-			current_speed = WALK_SPEED
-		PlayerState.RUNNING:
-			current_speed = RUN_SPEED
-		PlayerState.CARRYING:
-			current_speed = WALK_SPEED * 0.7
+		head.position.y = lerpf(head.position.y, RUN_HEAD_HEIGHT if running else WALK_HEAD_HEIGHT, weight)
+		head_bob_intensity = HEAD_BOB_RUN_INTENSITY if running else HEAD_BOB_WALK_INTENSITY
+		head_bob_index += (HEAD_BOB_RUN_SPEED if running else HEAD_BOB_WALK_SPEED) * delta
 
-func update_camera(delta: float) -> void:
-	var lerp_weight := 1.0 - exp(-LERP_SPEED * delta)
+	var bob := Vector2.ZERO
 
-	if player_state == PlayerState.AIR:
-		pass
-	elif player_state == PlayerState.WALKING or player_state == PlayerState.IDLE:
-		head.position.y = lerp(head.position.y, 1.8, delta * lerp_weight)
-		camera.fov = lerp(camera.fov, FOV * 1.05, delta * lerp_weight)
-		head_bobbing_current_intensity = HEAD_BOB_WALK_INTENSITY
-		head_bobbing_index +=HEAD_BOB_WALK_SPEED * delta
-	elif player_state == PlayerState.RUNNING:
-		head.position.y = lerp(head.position.y, 1.75, delta * lerp_weight)
-		camera.fov = lerp(camera.fov, FOV * 1.05, delta * lerp_weight)
-		head_bobbing_current_intensity = HEAD_BOB_RUN_INTENSITY
-		head_bobbing_index += HEAD_BOB_RUN_SPEED * delta
+	if input_direction != Vector2.ZERO:
+		bob = Vector2(sin(head_bob_index * 0.5) * head_bob_intensity, sin(head_bob_index) * head_bob_intensity * 0.5)
 
-	head_bobbing_vector.y = sin(head_bobbing_index)
-	head_bobbing_vector.x = (sin(head_bobbing_index / 2.0))
-
-	if is_moving:
-		eyes.position.y = lerp(eyes.position.y, head_bobbing_vector.y * (head_bobbing_current_intensity / 2.0), delta * LERP_SPEED)
-		eyes.position.x = lerp(eyes.position.x, head_bobbing_vector.x * (head_bobbing_current_intensity), delta * LERP_SPEED)
-	else:
-		eyes.position.y = lerp(eyes.position.y, 0.0, delta * lerp_weight)
-		eyes.position.x = lerp(eyes.position.x, 0.0, delta * lerp_weight)
-
-	play_footsteps()
-
-func play_footsteps() -> void:
-	pass
+	eyes.position.x = lerpf(eyes.position.x, bob.x, weight)
+	eyes.position.y = lerpf(eyes.position.y, bob.y, weight)

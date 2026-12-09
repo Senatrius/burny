@@ -7,5 +7,5 @@ script = ExtResource("1_ofnnk")
 display_name = "Snow"
 palette_start = 33
 palette_end = 48
-can_be_burned = false
+fuel_seconds = 0.0
 metadata/_custom_type_script = "uid://dcql3034mc68g"

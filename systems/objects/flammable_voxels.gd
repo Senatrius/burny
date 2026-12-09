@@ -1,10 +1,6 @@
 class_name BurnableVoxels
 extends MultiMeshInstance3D
 
-signal ignited
-signal voxel_burnt_out(world_position: Vector3, material: BurnMaterial)
-signal voxel_detached(world_position: Vector3, heat: float)
-signal burnt_out
 signal shape_changed
 signal island_split_off(indices: PackedInt32Array)
 
@@ -18,7 +14,7 @@ const DIRECTIONS := [
 	Vector3i(0, 1, 0), Vector3i(0, -1, 0),
 	Vector3i(0, 0, 1), Vector3i(0, 0, -1),
 ]
-const DEFAULT_SHADER := preload("res://scripts/shaders/voxel_burn.gdshader")
+const BURN_MATERIAL := preload("res://scripts/shaders/voxel_burn_material.tres")
 const SETTINGS := [
 	&"palette_profile", &"materials", &"voxel_size", &"tick_rate",
 	&"emitted_heat_per_voxel", &"max_emitted_heat", &"emitted_heat_reach",
@@ -75,15 +71,11 @@ var _bounds_radius := 0.0
 var _burning_center := Vector3.ZERO
 var _peak_heat := 0.0
 var _accumulator := 0.0
-var _has_ignited := false
-var _flammable_left := 0
-var _alive_count := 0
 var _debris: VoxelDebrisPool
 var _shape_dirty := false
 var _islands_dirty := false
 var _island_timer := 0.0
 var _rng := RandomNumberGenerator.new()
-var _voxel_materials: Array[BurnMaterial] = []
 
 
 func _ready() -> void:
@@ -129,15 +121,11 @@ func build() -> void:
 	_conductivity.resize(_count)
 	_cooling.resize(_count)
 	_absorption.resize(_count)
-	_voxel_materials.resize(_count)
 
 	_heat.fill(0.0)
 	_next_heat.fill(0.0)
 	_burning.fill(0)
 	_char.fill(0.0)
-	_flammable_left = 0
-	_alive_count = _count
-	_has_ignited = false
 
 	var grid := PackedInt32Array()
 	grid.resize(size.x * size.y * size.z)
@@ -157,18 +145,13 @@ func build() -> void:
 			mat = color_to_material.get(model.palette[palette_index].to_html())
 
 		if mat != null:
-			var is_flammable: bool = mat.can_burn and mat.fuel_seconds > 0.0
-			_fuel[i] = mat.fuel_seconds
-			_max_fuel[i] = mat.fuel_seconds * jitter
+			_fuel[i] = mat.fuel_seconds * jitter
+			_max_fuel[i] = _fuel[i]
 			_ignition[i] = mat.ignition_heat * jitter
 			_burn_heat[i] = mat.burn_heat
 			_conductivity[i] = mat.conductivity * jitter
 			_cooling[i] = mat.cooling
 			_absorption[i] = mat.absorption
-			_voxel_materials[i] = mat
-
-			if is_flammable:
-				_flammable_left += 1
 		else:
 			_fuel[i] = 0.0
 			_max_fuel[i] = 0.0
@@ -207,10 +190,6 @@ func get_heat_center() -> Vector3:
 
 func get_voxel_count() -> int:
 	return _count
-
-
-func get_alive_count() -> int:
-	return _alive_count
 
 
 func is_alive(index: int) -> bool:
@@ -269,14 +248,13 @@ func apply_state(
 	heat: PackedFloat32Array,
 	fuel: PackedFloat32Array,
 	burning: PackedByteArray,
-	char := PackedFloat32Array()
+	char: PackedFloat32Array
 ) -> void:
 	for i in mini(_count, heat.size()):
 		_heat[i] = heat[i]
 		_fuel[i] = fuel[i]
 		_burning[i] = burning[i]
-		if i < char.size():
-			_char[i] = char[i]
+		_char[i] = char[i]
 		_peak_heat = maxf(_peak_heat, heat[i])
 	_upload()
 
@@ -394,9 +372,6 @@ func _simulate(delta: float) -> bool:
 		_burning_center = (burning_min + burning_max) * 0.5
 		heat_radius = (burning_max - burning_min).length() * 0.5 + emitted_heat_reach
 		heat_strength = minf(burning_count * emitted_heat_per_voxel, max_emitted_heat)
-		if not _has_ignited:
-			_has_ignited = true
-			ignited.emit()
 	else:
 		heat_strength = 0.0
 		heat_radius = 0.0
@@ -450,7 +425,6 @@ func _burn_out(index: int) -> void:
 			0.0
 		)
 
-	voxel_burnt_out.emit(to_global(_pos[index]), _voxel_materials[index])
 	_remove(index)
 
 func _detach(index: int, heat: float, open_direction: int) -> void:
@@ -468,7 +442,6 @@ func _detach(index: int, heat: float, open_direction: int) -> void:
 	var world_position := to_global(_pos[index])
 
 	_debris.spawn(world_position, velocity, color, heat, _char_of(index))
-	voxel_detached.emit(world_position, heat)
 	_remove(index)
 
 
@@ -480,14 +453,8 @@ func _remove(index: int) -> void:
 	for component in 12:
 		_buffer[buffer_offset + component] = 0.0
 
-	_alive_count -= 1
 	_islands_dirty = true
 	_shape_dirty = true
-
-	if _max_fuel[index] > 0.0:
-		_flammable_left -= 1
-		if _flammable_left == 0:
-			burnt_out.emit()
 
 func _drop_islands() -> void:
 	var can_spawn_debris := _debris != null and max_island_size > 0
@@ -578,16 +545,22 @@ func _upload() -> void:
 	multimesh.buffer = _buffer
 
 
-func _build_multimesh() -> void:
-	var multimesh_resource := MultiMesh.new()
-	multimesh_resource.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh_resource.use_colors = true
-	multimesh_resource.use_custom_data = true
-
+static func create_multimesh(instance_count: int, size: float) -> MultiMesh:
+	var result := MultiMesh.new()
 	var box := BoxMesh.new()
-	box.size = Vector3.ONE * voxel_size
-	multimesh_resource.mesh = box
-	multimesh_resource.instance_count = _count
+
+	box.size = Vector3.ONE * size
+	result.transform_format = MultiMesh.TRANSFORM_3D
+	result.use_colors = true
+	result.use_custom_data = true
+	result.mesh = box
+	result.instance_count = instance_count
+
+	return result
+
+
+func _build_multimesh() -> void:
+	var multimesh_resource := create_multimesh(_count, voxel_size)
 
 	_buffer = PackedFloat32Array()
 	_buffer.resize(_count * STRIDE)
@@ -621,9 +594,7 @@ func _build_multimesh() -> void:
 	multimesh = multimesh_resource
 
 	if material_override == null:
-		var shader_material := ShaderMaterial.new()
-		shader_material.shader = DEFAULT_SHADER
-		material_override = shader_material
+		material_override = BURN_MATERIAL
 
 static func _cell(position: Vector3i, size: Vector3i) -> int:
 	return position.x + size.x * (position.y + size.y * position.z)

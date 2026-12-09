@@ -11,6 +11,7 @@ height = 1.8
 radius = 0.4
 
 [node name="Player" type="CharacterBody3D" unique_id=1371910591]
+platform_floor_layers = 0
 script = ExtResource("1_2anqx")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1854553967]
@@ -35,4 +36,3 @@ target_position = Vector3(0, 0, -4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -1.9909346)
 
 [node name="InteractionController" parent="." unique_id=1418063925 instance=ExtResource("2_ktl23")]
-hold_to_carry = true
