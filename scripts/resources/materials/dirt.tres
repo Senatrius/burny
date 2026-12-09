@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BurnMaterial" format=3 uid="uid://bimfc8kte33ao"]
+
+[ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="1_e0dd6"]
+
+[resource]
+script = ExtResource("1_e0dd6")
+display_name = "Dirt"
+palette_start = 17
+palette_end = 32
+ignition_heat = 1.5
+fuel_seconds = 60.0
+burn_heat = 0.0
+conductivity = 0.0
+absorption = 0.0
+cooling = 3.0
+metadata/_custom_type_script = "uid://dcql3034mc68g"

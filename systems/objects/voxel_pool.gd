@@ -171,7 +171,7 @@ func _on_landed(i: int, p: Vector3) -> void:
 func _write(i: int, p: Vector3, piece_scale: float) -> void:
 	var rot := Basis(_axis[i], _angle[i]).scaled(Vector3.ONE * piece_scale)
 	var b := i * STRIDE
-	# Row-major 3x4: basis rows with the origin in the 4th column.
+
 	_buffer[b + 0] = rot.x.x
 	_buffer[b + 1] = rot.y.x
 	_buffer[b + 2] = rot.z.x
@@ -193,6 +193,7 @@ func _write(i: int, p: Vector3, piece_scale: float) -> void:
 func _deactivate(i: int) -> void:
 	_active[i] = 0
 	_active_count -= 1
+	print("picked up an ember")
 	var b := i * STRIDE
 	for t in 12:
 		_buffer[b + t] = 0.0

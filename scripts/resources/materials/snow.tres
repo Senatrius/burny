@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BurnMaterial" format=3 uid="uid://bjkrjy3ddbrf6"]
+
+[ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="1_ofnnk"]
+
+[resource]
+script = ExtResource("1_ofnnk")
+display_name = "Snow"
+palette_start = 33
+palette_end = 48
+metadata/_custom_type_script = "uid://dcql3034mc68g"

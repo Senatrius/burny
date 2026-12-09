@@ -6,7 +6,6 @@
 
 [node name="HeatSource" type="Node3D" unique_id=649628964]
 script = ExtResource("1_vsty0")
-heat_strength = 5.0
 
 [node name="Area3D" type="Area3D" parent="." unique_id=403503890]
 

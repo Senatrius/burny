@@ -5,27 +5,88 @@
 [ext_resource type="Script" uid="uid://cu5q4whf4sv6r" path="res://scripts/fire_flicker.gd" id="3_hocco"]
 [ext_resource type="PackedScene" uid="uid://cqkliga53tblo" path="res://scenes/heat_source.tscn" id="4_uw18v"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_tefeu"]
-height = 0.097961426
-radius = 1.0170898
+[sub_resource type="Gradient" id="Gradient_qxf8f"]
+offsets = PackedFloat32Array(0, 0.4765625, 1)
+colors = PackedColorArray(1, 0.6431373, 0, 1, 1, 0.38039216, 0, 1, 0.4175775, 0.09260095, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_joltt"]
+gradient = SubResource("Gradient_qxf8f")
+
+[sub_resource type="Curve" id="Curve_t5gdp"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.5064935, 0.8651686), -0.55056167, -0.55056167, 0, 0, Vector2(0.9220779, 0), -4.0374546, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_o6xl0"]
+curve = SubResource("Curve_t5gdp")
+
+[sub_resource type="Curve" id="Curve_qxf8f"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.3896104, 0.7191012), -1.2214143, -1.2214143, 0, 0, Vector2(0.76623374, 0), -2.1480055, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_qxf8f"]
+curve = SubResource("Curve_qxf8f")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_hocco"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, -1, 0)
+emission_ring_height = 0.2
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.7
+emission_ring_cone_angle = 67.5
+direction = Vector3(0, 2, 0)
+spread = 34.775
+initial_velocity_min = 0.19999999
+initial_velocity_max = 0.39999998
+gravity = Vector3(0, 9.8, 0)
+scale_min = 0.0
+scale_max = 0.5
+scale_curve = SubResource("CurveTexture_qxf8f")
+color_ramp = SubResource("GradientTexture1D_joltt")
+emission_curve = SubResource("CurveTexture_o6xl0")
+turbulence_enabled = true
+turbulence_noise_strength = 0.79
+turbulence_noise_scale = 0.915
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o2mv2"]
+disable_ambient_light = true
+disable_specular_occlusion = true
+vertex_color_use_as_albedo = true
+emission_enabled = true
+emission = Color(0.5185764, 0.23062804, 0, 1)
+disable_receive_shadows = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_rf75q"]
+material = SubResource("StandardMaterial3D_o2mv2")
+size = Vector3(0.2, 0.2, 0.2)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_t5gdp"]
+height = 0.2
+radius = 1.0
 
 [node name="Campfire" type="StaticBody3D" unique_id=1769843255 node_paths=PackedStringArray("fit_collision_shape")]
 script = ExtResource("1_t5gdp")
 data = ExtResource("2_qxf8f")
 voxel_size = 0.05
 fit_collision_shape = NodePath("CollisionShape3D")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=826438100]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04674682, 0)
-shape = SubResource("CylinderShape3D_tefeu")
+collision_mode = 2
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1027293492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3508206, 0)
 light_color = Color(0.81093174, 0.81503123, 0.7594523, 1)
-light_size = 0.135
+light_size = 0.26
 shadow_enabled = true
+shadow_opacity = 0.74
 script = ExtResource("3_hocco")
 
 [node name="HeatSource" parent="." unique_id=649628964 node_paths=PackedStringArray("linked_light") instance=ExtResource("4_uw18v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16558123, 0)
 linked_light = NodePath("../OmniLight3D")
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=36129742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07604867, 0)
+amount = 12
+process_material = SubResource("ParticleProcessMaterial_hocco")
+draw_pass_1 = SubResource("BoxMesh_rf75q")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1532839237]
+shape = SubResource("CylinderShape3D_t5gdp")

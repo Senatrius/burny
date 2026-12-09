@@ -21,13 +21,14 @@ const DIRECTIONS := [
 ]
 const DEFAULT_SHADER := preload("res://scripts/shaders/voxel_burn.gdshader")
 const SETTINGS := [
-	&"materials", &"slots_per_material", &"voxel_size", &"tick_rate",
+	&"palette_profile", &"materials", &"slots_per_material", &"voxel_size", &"tick_rate",
 	&"emitted_heat_per_voxel", &"max_emitted_heat", &"emitted_heat_reach",
 	&"detach_char", &"detach_chance", &"ash_chance", &"ash_color", &"max_island_size",
 	&"material_override",
 ]
 
 @export var model: VoxelModelData
+@export var palette_profile: BurnPaletteProfile = preload("res://scripts/resources/materials/palette.tres")
 @export var materials: Array[BurnMaterial] = []
 
 @export_range(1, 255) var slots_per_material: int = 8
@@ -84,7 +85,7 @@ var _shape_dirty := false
 var _islands_dirty := false
 var _island_timer := 0.0
 var _rng := RandomNumberGenerator.new()
-
+var _voxel_materials: Array[BurnMaterial] = []
 
 func _ready() -> void:
 	add_to_group(HEAT_GROUP)
@@ -95,12 +96,25 @@ func _ready() -> void:
 func build() -> void:
 	_count = model.get_voxel_count()
 	var size := model.size
+
+	var slot_to_material: Array[BurnMaterial] = []
+	slot_to_material.resize(256)
+
 	var color_to_material := {}
 
-	for mat in materials:
-		if mat != null:
-			for c in mat.colors:
-				color_to_material[c.to_html()] = mat
+	var active_materials: Array[BurnMaterial] = []
+	if palette_profile != null:
+		active_materials.append_array(palette_profile.materials)
+	active_materials.append_array(materials)
+
+	for mat in active_materials:
+		if mat == null:
+			continue
+		if mat.palette_start >= 0 and mat.palette_end >= mat.palette_start:
+			for slot in range(mat.palette_start, mini(mat.palette_end + 1, 256)):
+				slot_to_material[slot] = mat
+		for c in mat.colors:
+			color_to_material[c.to_html()] = mat
 
 	_alive.resize(_count)
 	_burning.resize(_count)
@@ -119,6 +133,7 @@ func build() -> void:
 	_heat.fill(0.0)
 	_next_heat.fill(0.0)
 	_burning.fill(0)
+	_voxel_materials.resize(_count)
 	_flammable_left = 0
 	_alive_count = _count
 	_has_ignited = false
@@ -136,10 +151,15 @@ func build() -> void:
 		_alive[i] = 1
 
 		var palette_idx := model.get_palette_index(i)
-		var voxel_color := model.palette[palette_idx]
-		var mat: BurnMaterial = color_to_material.get(voxel_color.to_html())
+		var mat: BurnMaterial = slot_to_material[palette_idx]
+
+
+		if mat == null:
+			var voxel_color := model.palette[palette_idx]
+			mat = color_to_material.get(voxel_color.to_html())
 
 		if mat != null:
+			print(mat)
 			_material_index[i] = palette_idx
 			_fuel[i] = mat.fuel_seconds
 			_max_fuel[i] = mat.fuel_seconds
@@ -148,6 +168,8 @@ func build() -> void:
 			_conductivity[i] = mat.conductivity
 			_cooling[i] = mat.cooling
 			_absorption[i] = mat.absorption
+			_voxel_materials[i] = mat
+
 			if mat.fuel_seconds > 0.0:
 				_flammable_left += 1
 		else:
@@ -375,17 +397,7 @@ func _burn_out(i: int) -> void:
 	if _debris != null and _rng.randf() < ash_chance:
 		_debris.spawn(to_global(_pos[i]), _random_kick(0.15), ash_color.srgb_to_linear(), 0.0, 0.0)
 
-	var mat: BurnMaterial = null
-
-	if _material_index[i] != NO_MATERIAL:
-		var voxel_color := model.palette[_material_index[i]]
-
-		for m in materials:
-			if m != null and voxel_color.to_html() in m.colors.map(func(c): return c.to_html()):
-				mat = m
-				break
-
-	voxel_burnt_out.emit(to_global(_pos[i]), mat)
+	voxel_burnt_out.emit(to_global(_pos[i]), _voxel_materials[i])
 	_remove(i)
 
 

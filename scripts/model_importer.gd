@@ -1,5 +1,13 @@
 @tool
-class_name VoxelModel extends Node3D
+class_name VoxelModel
+extends Node3D
+
+enum CollisionMode {
+	BOX,
+	SPHERE,
+	CYLINDER,
+	TRIMESH,
+}
 
 @export var data: VoxelModelData:
 	set(value):
@@ -16,10 +24,21 @@ class_name VoxelModel extends Node3D
 		pivot_bottom_center = value
 		_update_mesh()
 
+@export_group("Collision")
 @export var fit_collision_shape: CollisionShape3D:
 	set(value):
 		fit_collision_shape = value
 		_update_mesh()
+
+@export var collision_mode: CollisionMode = CollisionMode.BOX:
+	set(value):
+		collision_mode = value
+		_fit_collision()
+
+@export var cylinder_axis: Vector3.Axis = Vector3.AXIS_Y:
+	set(value):
+		cylinder_axis = value
+		_fit_collision()
 
 var _mesh_instance: MeshInstance3D
 
@@ -41,7 +60,6 @@ func _update_mesh() -> void:
 	_mesh_instance.position = get_local_aabb().position
 	_fit_collision()
 
-
 func get_local_aabb() -> AABB:
 	if data == null:
 		return AABB()
@@ -59,11 +77,61 @@ func _fit_collision() -> void:
 		return
 
 	var aabb := get_local_aabb()
-	var box := fit_collision_shape.shape as BoxShape3D
+	fit_collision_shape.scale = Vector3.ONE
+	fit_collision_shape.rotation = Vector3.ZERO
 
-	if box == null or not box.size.is_equal_approx(aabb.size):
-		box = BoxShape3D.new()
-		box.size = aabb.size
-		fit_collision_shape.shape = box
+	match collision_mode:
+		CollisionMode.BOX:
+			var box := fit_collision_shape.shape as BoxShape3D
+			if box == null:
+				box = BoxShape3D.new()
+				fit_collision_shape.shape = box
+			if not box.size.is_equal_approx(aabb.size):
+				box.size = aabb.size
+			fit_collision_shape.position = aabb.get_center()
 
-	fit_collision_shape.position = aabb.get_center()
+		CollisionMode.SPHERE:
+			var sphere := fit_collision_shape.shape as SphereShape3D
+			if sphere == null:
+				sphere = SphereShape3D.new()
+				fit_collision_shape.shape = sphere
+			var radius := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z)) * 0.5
+			if not is_equal_approx(sphere.radius, radius):
+				sphere.radius = radius
+			fit_collision_shape.position = aabb.get_center()
+
+		CollisionMode.CYLINDER:
+			var cyl := fit_collision_shape.shape as CylinderShape3D
+			if cyl == null:
+				cyl = CylinderShape3D.new()
+				fit_collision_shape.shape = cyl
+
+			match cylinder_axis:
+				Vector3.AXIS_Y:
+					cyl.height = aabb.size.y
+					cyl.radius = maxf(aabb.size.x, aabb.size.z) * 0.5
+				Vector3.AXIS_X:
+					cyl.height = aabb.size.x
+					cyl.radius = maxf(aabb.size.y, aabb.size.z) * 0.5
+					fit_collision_shape.rotation = Vector3(0.0, 0.0, PI * 0.5)
+				Vector3.AXIS_Z:
+					cyl.height = aabb.size.z
+					cyl.radius = maxf(aabb.size.x, aabb.size.y) * 0.5
+					fit_collision_shape.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+
+			fit_collision_shape.position = aabb.get_center()
+
+		CollisionMode.TRIMESH:
+			if data.static_mesh == null:
+				return
+
+			var raw_faces: PackedVector3Array = data.static_mesh.get_faces()
+			var scaled_faces := PackedVector3Array()
+			scaled_faces.resize(raw_faces.size())
+			for i in raw_faces.size():
+				scaled_faces[i] = raw_faces[i] * voxel_size
+
+			var trimesh := ConcavePolygonShape3D.new()
+			trimesh.set_faces(scaled_faces)
+			fit_collision_shape.shape = trimesh
+			fit_collision_shape.position = aabb.position

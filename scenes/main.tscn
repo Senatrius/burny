@@ -18,8 +18,10 @@ sky_material = SubResource("ProceduralSkyMaterial_sugp2")
 
 [sub_resource type="Environment" id="Environment_tbgi4"]
 background_mode = 2
+background_energy_multiplier = 0.0
 sky = SubResource("Sky_jyhfs")
-ambient_light_energy = 0.0
+ambient_light_color = Color(0.35906908, 0.35906908, 0.35906908, 1)
+ambient_light_energy = 0.96
 tonemap_mode = 3
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wanga"]
@@ -157,10 +159,13 @@ draw_pass_1 = SubResource("BoxMesh_o6xl0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79681087, 0)
 emitting = false
 amount = 40
-lifetime = 1.3699999999999999
+lifetime = 1.37
 one_shot = true
 process_material = SubResource("ParticleProcessMaterial_85g3d")
 draw_pass_1 = SubResource("BoxMesh_tefeu")
 
 [node name="Campfire" parent="." unique_id=1769843255 instance=ExtResource("3_sugp2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1681366, 0.47615075, -8.921102)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1774752976]
+transform = Transform3D(1, 0, 0, 0, 0.9437651, 0.3306168, 0, -0.3306168, 0.9437651, 0, 8.667212, 0)

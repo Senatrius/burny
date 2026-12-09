@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BurnPaletteProfile" format=3 uid="uid://y0hbsa38sgua"]
+
+[ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="1_qcasd"]
+[ext_resource type="Resource" uid="uid://dx1h6yljmmm4v" path="res://scripts/resources/materials/dry_wood.tres" id="2_3e4f4"]
+[ext_resource type="Script" uid="uid://o7y0ws3eog0n" path="res://scripts/resources/palette_resource.gd" id="2_j6b3x"]
+
+[resource]
+script = ExtResource("2_j6b3x")
+materials = Array[ExtResource("1_qcasd")]([ExtResource("2_3e4f4")])
+metadata/_custom_type_script = "uid://o7y0ws3eog0n"
