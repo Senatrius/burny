@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://d0agx0kc7e84s"]
+
+[ext_resource type="Shader" uid="uid://dkljp7pk06dro" path="res://scripts/shaders/snow_melt.gdshader" id="1_rf75q"]
+[ext_resource type="Script" uid="uid://b2y2si7ubxpfi" path="res://scripts/melt.gd" id="2_jem56"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_jem56"]
+frequency = 0.0534
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tefeu"]
+noise = SubResource("FastNoiseLite_jem56")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o2mv2"]
+render_priority = 0
+shader = ExtResource("1_rf75q")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_tefeu")
+shader_parameter/snow_color = Color(0.9, 0.95, 1, 1)
+shader_parameter/dirt_color = Color(0.3, 0.2, 0.1, 1)
+shader_parameter/fire_position = Vector3(0, 0, 0)
+shader_parameter/fire_radius = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_lwu0d"]
+material = SubResource("ShaderMaterial_o2mv2")
+size = Vector3(10, 5, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_joltt"]
+size = Vector3(10.047852, 5.4365234, 4.854492)
+
+[node name="SnowBlock" type="MeshInstance3D" unique_id=1222371009]
+mesh = SubResource("BoxMesh_lwu0d")
+script = ExtResource("2_jem56")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1033067643]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1321001679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022949219, 0, 0)
+shape = SubResource("BoxShape3D_joltt")

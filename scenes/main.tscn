@@ -31,6 +31,66 @@ uv1_scale = Vector3(100, 50, 100)
 
 [sub_resource type="MultiMesh" id="MultiMesh_o6xl0"]
 
+[sub_resource type="Gradient" id="Gradient_tefeu"]
+offsets = PackedFloat32Array(0, 0.1796875, 0.46875, 0.6015625)
+colors = PackedColorArray(1.4249662, 1.5457592, 0.35796112, 1, 0.84566355, 0.39035237, 1.92523e-07, 1, 0.40672204, 0.03446564, 0, 1, 0.14409083, 1.015258e-07, 2.1057204e-08, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_eb6dy"]
+gradient = SubResource("Gradient_tefeu")
+
+[sub_resource type="Curve" id="Curve_o6xl0"]
+_data = [Vector2(0, 0.75280905), 0.0, 0.0, 0, 0, Vector2(0.72727275, 0), -1.874532, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_a8y0u"]
+curve = SubResource("Curve_o6xl0")
+
+[sub_resource type="Curve" id="Curve_tipki"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.22077924, 0.9550562), -0.5464222, -0.5464222, 0, 0, Vector2(0.66233766, 0.04494381), -3.806743, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_choun"]
+curve = SubResource("Curve_tipki")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_85g3d"]
+lifetime_randomness = 0.47
+angle_min = -720.0
+angle_max = 720.0
+direction = Vector3(0, 0, 0)
+spread = 180.0
+flatness = 0.466
+initial_velocity_max = 0.19999999
+use_scale_3d = true
+scale_3d_min = Vector3(0.7, 0.7, 0.7)
+scale_3d_max = Vector3(2, 2, 2)
+scale_min = 0.0
+scale_max = 32.25
+scale_curve = SubResource("CurveTexture_choun")
+color = Color(0.62240195, 0.6132641, 0, 1)
+color_ramp = SubResource("GradientTexture1D_eb6dy")
+emission_curve = SubResource("CurveTexture_a8y0u")
+turbulence_noise_strength = 5.68
+turbulence_noise_scale = 5.62
+collision_mode = 1
+collision_friction = 0.0
+collision_bounce = 0.26
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85g3d"]
+vertex_color_use_as_albedo = true
+emission_enabled = true
+emission = Color(0.5974715, 0.07360246, 1.4439226e-07, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o6xl0"]
+material = SubResource("StandardMaterial3D_85g3d")
+size = Vector3(0.03, 0.03, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tipki"]
+albedo_color = Color(0.07683582, 0.07683582, 0.07683582, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tefeu"]
+material = SubResource("StandardMaterial3D_tipki")
+size = Vector3(0.02, 0.01, 0.02)
+
 [node name="Main" type="Node3D" unique_id=1197138636]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=819185953]
@@ -49,6 +109,10 @@ shape = SubResource("BoxShape3D_wanga")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -65.369995)
 size = Vector3(64.003, 1, 188.9226)
 material = SubResource("StandardMaterial3D_tbgi4")
+
+[node name="GPUParticlesCollisionBox3D" type="GPUParticlesCollisionBox3D" parent="StaticBody3D" unique_id=774094728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.39859, -0.56433105, -25.224854)
+size = Vector3(42.481018, 2.1218262, 52.449707)
 
 [node name="Props" type="Node3D" parent="." unique_id=1972280767]
 
@@ -79,6 +143,24 @@ collision_refresh_interval = null
 [node name="VoxelPool" type="MultiMeshInstance3D" parent="." unique_id=103608432]
 multimesh = SubResource("MultiMesh_o6xl0")
 script = ExtResource("6_tefeu")
+
+[node name="EmberParticles" type="GPUParticles3D" parent="VoxelPool" unique_id=353815838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1400046, 0)
+emitting = false
+amount = 6
+amount_ratio = 0.1272
+one_shot = true
+process_material = SubResource("ParticleProcessMaterial_85g3d")
+draw_pass_1 = SubResource("BoxMesh_o6xl0")
+
+[node name="SootParticles" type="GPUParticles3D" parent="VoxelPool" unique_id=1646098979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79681087, 0)
+emitting = false
+amount = 40
+lifetime = 1.3699999999999999
+one_shot = true
+process_material = SubResource("ParticleProcessMaterial_85g3d")
+draw_pass_1 = SubResource("BoxMesh_tefeu")
 
 [node name="Campfire" parent="." unique_id=1769843255 instance=ExtResource("3_sugp2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1681366, 0.47615075, -8.921102)
