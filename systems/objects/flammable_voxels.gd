@@ -16,7 +16,7 @@ const DIRECTIONS := [
 ]
 const BURN_MATERIAL := preload("res://scripts/shaders/voxel_burn_material.tres")
 const SETTINGS := [
-	&"palette_profile", &"materials", &"voxel_size", &"tick_rate",
+	&"palette_profile", &"voxel_size", &"tick_rate", &"jitter", &"flame_spread", &"flame_rise",
 	&"emitted_heat_per_voxel", &"max_emitted_heat", &"emitted_heat_reach",
 	&"detach_char", &"detach_chance", &"ash_chance", &"ash_color", &"max_island_size",
 	&"material_override",
@@ -24,14 +24,18 @@ const SETTINGS := [
 
 @export var model: VoxelModelData
 @export var palette_profile: BurnPaletteProfile = preload("res://scripts/resources/materials/palette.tres")
-@export var materials: Array[BurnMaterial] = []
 
 @export var voxel_size: float = 0.05
 @export_range(5.0, 60.0) var tick_rate: float = 20.0
 
+@export_group("Burning")
+@export_range(0.0, 0.5, 0.01) var jitter: float = 0.25
+@export_range(0.0, 2.0, 0.05) var flame_spread: float = 0.3
+@export_range(0.0, 1.0, 0.05) var flame_rise: float = 0.8
+
 @export_group("As a heat source")
-@export var emitted_heat_per_voxel: float = 0.05
-@export var max_emitted_heat: float = 4.0
+@export var emitted_heat_per_voxel: float = 0.01
+@export var max_emitted_heat: float = 1.0
 @export var emitted_heat_reach: float = 0.8
 
 @export_group("Breaking apart")
@@ -60,6 +64,7 @@ var _char := PackedFloat32Array()
 var _conductivity := PackedFloat32Array()
 var _cooling := PackedFloat32Array()
 var _absorption := PackedFloat32Array()
+var _flame_weights := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 var _buffer := PackedFloat32Array()
 
 var _src_pos := PackedVector3Array()
@@ -88,24 +93,6 @@ func _ready() -> void:
 func build() -> void:
 	_count = model.get_voxel_count()
 	var size := model.size
-	var slot_to_material: Array[BurnMaterial] = []
-	slot_to_material.resize(256)
-	var color_to_material := {}
-	var active_materials: Array[BurnMaterial] = []
-	var jitter := _rng.randf_range(0.75, 1.25)
-
-	if palette_profile != null:
-		active_materials.append_array(palette_profile.materials)
-	active_materials.append_array(materials)
-
-	for mat in active_materials:
-		if mat == null:
-			continue
-		if mat.palette_start >= 0 and mat.palette_end >= mat.palette_start:
-			for slot in range(mat.palette_start, mini(mat.palette_end + 1, 256)):
-				slot_to_material[slot] = mat
-		for color in mat.colors:
-			color_to_material[color.to_html()] = mat
 
 	_alive.resize(_count)
 	_burning.resize(_count)
@@ -140,16 +127,14 @@ func build() -> void:
 		_alive[i] = 1
 
 		var palette_index := model.get_palette_index(i)
-		var mat: BurnMaterial = slot_to_material[palette_index]
-		if mat == null:
-			mat = color_to_material.get(model.palette[palette_index].to_html())
+		var mat := palette_profile.material_for(palette_index, model.palette[palette_index])
 
 		if mat != null:
-			_fuel[i] = mat.fuel_seconds * jitter
+			_fuel[i] = mat.fuel_seconds * _jittered()
 			_max_fuel[i] = _fuel[i]
-			_ignition[i] = mat.ignition_heat * jitter
+			_ignition[i] = mat.ignition_heat * _jittered()
 			_burn_heat[i] = mat.burn_heat
-			_conductivity[i] = mat.conductivity * jitter
+			_conductivity[i] = mat.conductivity * _jittered()
 			_cooling[i] = mat.cooling
 			_absorption[i] = mat.absorption
 		else:
@@ -288,6 +273,11 @@ func _simulate(delta: float) -> bool:
 	if source_count == 0 and _peak_heat < 0.005:
 		return false
 
+	var local_up := (global_basis.inverse() * Vector3.UP).normalized()
+
+	for direction in 6:
+		_flame_weights[direction] = flame_spread * maxf(1.0 - flame_rise * local_up.dot(Vector3(DIRECTIONS[direction])), 0.0)
+
 	var burning_count := 0
 	var peak_heat := 0.0
 	var burning_min := Vector3(INF, INF, INF)
@@ -312,6 +302,8 @@ func _simulate(delta: float) -> bool:
 					open_direction = direction
 			else:
 				heat_flow += (_heat[neighbor] - heat) * (conductivity + _conductivity[neighbor]) * 0.5
+				if _burning[neighbor] == 1:
+					heat_flow += _burn_heat[neighbor] * _flame_weights[direction]
 
 		heat += heat_flow * delta
 
@@ -342,7 +334,7 @@ func _simulate(delta: float) -> bool:
 				_next_heat[i] = 0.0
 				continue
 
-			if exposed and _debris != null and _char_of(i) >= detach_char \
+			if exposed and _debris != null and _fuel[i] <= _max_fuel[i] * (1.0 - detach_char) \
 					and _rng.randf() < detach_chance * delta:
 				_detach(i, heat, open_direction)
 				_next_heat[i] = 0.0
@@ -517,6 +509,9 @@ func _drop_islands() -> void:
 				if _alive[i] == 1 and labels[i] == island_id:
 					indices.append(i)
 			island_split_off.emit(indices)
+
+func _jittered() -> float:
+	return 1.0 + _rng.randf_range(-jitter, jitter)
 
 func _char_of(index: int) -> float:
 	if _max_fuel[index] <= 0.0:

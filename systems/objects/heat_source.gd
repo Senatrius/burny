@@ -1,33 +1,61 @@
 class_name HeatSource
 extends Node3D
 
-@export_group("Base Heat")
-@export var base_heat_radius: float = 1.5
-@export var base_heat_strength: float = 1.0
+@export_group("Heat")
+@export var baseline_heat: float = 10.0
+@export var max_heat: float = 100.0
+@export var heat_per_burning_voxel: float = 0.003
+@export var heat_half_life: float = 90.0
 
-@export_group("Dynamic Heat")
-@export var max_extra_radius: float = 5.0
-@export var max_extra_strength: float = 2.0
-@export var reaction_speed: float = 2.0
+@export_group("Heating Objects")
+@export var base_heat_radius: float = 1.4
+@export var radius_per_heat: float = 0.01
+@export var base_heat_strength: float = 0.6
+@export var strength_per_heat: float = 0.004
 
-@export_group("Visual Feedback")
+@export_group("Light")
 @export var linked_light: FireFlicker
-@export var max_light_energy: float = 4.0
+@export var base_light_energy: float = 0.7
+@export var light_energy_per_heat: float = 0.03
+@export var base_light_range: float = 3.0
+@export var light_range_per_heat: float = 0.06
 
-var heat_radius: float = 1.5
-var heat_strength: float = 1.0
+var heat: float
+var heat_radius: float
+var heat_strength: float
 
-@onready var area: Area3D = get_node_or_null("Area3D")
 var _bodies_in_fire: Array[BurnableBody] = []
+
+@onready var area: Area3D = $Area3D
 
 func _ready() -> void:
 	add_to_group(BurnableVoxels.HEAT_GROUP)
-	if area:
-		area.body_entered.connect(_on_body_entered)
-		area.body_exited.connect(_on_body_exited)
+	area.body_entered.connect(_on_body_entered)
+	area.body_exited.connect(_on_body_exited)
+	heat = baseline_heat
+	_apply_heat()
 
 func get_heat_center() -> Vector3:
 	return global_position
+
+func _process(delta: float) -> void:
+	var burning_voxels := 0
+
+	for body in _bodies_in_fire:
+		if is_instance_valid(body):
+			burning_voxels += body.voxels.burning_voxel_count
+
+	var excess := (heat - baseline_heat) * pow(0.5, delta / heat_half_life)
+	heat = minf(baseline_heat + excess + burning_voxels * heat_per_burning_voxel * delta, max_heat)
+	_apply_heat()
+
+func _apply_heat() -> void:
+	heat_radius = base_heat_radius + heat * radius_per_heat
+	heat_strength = base_heat_strength + heat * strength_per_heat
+
+	if linked_light != null:
+		linked_light.base_energy = base_light_energy + heat * light_energy_per_heat
+		linked_light.omni_range = base_light_range + heat * light_range_per_heat
 
 func _on_body_entered(body: Node3D) -> void:
 	if body is BurnableBody:
@@ -36,22 +64,3 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if body is BurnableBody:
 		_bodies_in_fire.erase(body)
-
-func _process(delta: float) -> void:
-	var total_burning_voxels := 0
-	for body in _bodies_in_fire:
-		if is_instance_valid(body) and is_instance_valid(body.voxels):
-			total_burning_voxels += body.voxels.burning_voxel_count
-
-	var target_intensity := clampf(float(total_burning_voxels) / 200.0, 0.0, 1.0)
-
-	var target_radius := base_heat_radius + (target_intensity * max_extra_radius)
-	heat_radius = lerpf(heat_radius, target_radius, delta * reaction_speed)
-
-	var target_strength := base_heat_strength + (target_intensity * max_extra_strength)
-	heat_strength = lerpf(heat_strength, target_strength, delta * reaction_speed)
-
-	if linked_light:
-		var target_light := (0.5 + target_intensity) * max_light_energy
-		linked_light.base_energy = lerpf(linked_light.base_energy, target_light, delta * reaction_speed)
-		linked_light.omni_range = lerpf(linked_light.omni_range, target_radius + 2.0, delta * reaction_speed)

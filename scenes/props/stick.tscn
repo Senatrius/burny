@@ -4,8 +4,6 @@
 [ext_resource type="Resource" uid="uid://bo732i2bv1uvd" path="res://assets/stick.vox" id="2_vox"]
 [ext_resource type="PackedScene" uid="uid://b2mql8regwthi" path="res://systems/interaction/interaction_component.tscn" id="3_interact"]
 [ext_resource type="Script" uid="uid://bcnbl7gic32wm" path="res://systems/objects/flammable_voxels.gd" id="3_xjbek"]
-[ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="5_534lr"]
-[ext_resource type="Resource" uid="uid://dx1h6yljmmm4v" path="res://scripts/resources/materials/dry_wood.tres" id="6_ea43s"]
 
 [sub_resource type="MultiMesh" id="MultiMesh_534lr"]
 
@@ -19,4 +17,3 @@ script = ExtResource("1_liuo2")
 multimesh = SubResource("MultiMesh_534lr")
 script = ExtResource("3_xjbek")
 model = ExtResource("2_vox")
-materials = Array[ExtResource("5_534lr")]([ExtResource("6_ea43s")])

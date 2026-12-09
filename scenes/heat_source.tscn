@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b7s1psh6aqypv" path="res://systems/objects/heat_source.gd" id="1_vsty0"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_s54wi"]
+radius = 1.0
 
 [node name="HeatSource" type="Node3D" unique_id=649628964]
 script = ExtResource("1_vsty0")
