@@ -22,3 +22,4 @@ multimesh = SubResource("MultiMesh_6qx5b")
 script = ExtResource("5_rwey3")
 model = ExtResource("2_vox")
 materials = Array[ExtResource("6_t68c6")]([ExtResource("7_wj5u6")])
+ash_chance = 0.15

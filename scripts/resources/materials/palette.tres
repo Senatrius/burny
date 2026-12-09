@@ -3,8 +3,11 @@
 [ext_resource type="Script" uid="uid://dcql3034mc68g" path="res://scripts/resources/material_resource.gd" id="1_qcasd"]
 [ext_resource type="Resource" uid="uid://dx1h6yljmmm4v" path="res://scripts/resources/materials/dry_wood.tres" id="2_3e4f4"]
 [ext_resource type="Script" uid="uid://o7y0ws3eog0n" path="res://scripts/resources/palette_resource.gd" id="2_j6b3x"]
+[ext_resource type="Resource" uid="uid://bimfc8kte33ao" path="res://scripts/resources/materials/dirt.tres" id="3_okm48"]
+[ext_resource type="Resource" uid="uid://bjkrjy3ddbrf6" path="res://scripts/resources/materials/snow.tres" id="4_jvub2"]
+[ext_resource type="Resource" uid="uid://dvm715osn6a24" path="res://scripts/resources/materials/metal.tres" id="5_4ovep"]
 
 [resource]
 script = ExtResource("2_j6b3x")
-materials = Array[ExtResource("1_qcasd")]([ExtResource("2_3e4f4")])
+materials = Array[ExtResource("1_qcasd")]([ExtResource("2_3e4f4"), ExtResource("3_okm48"), ExtResource("4_jvub2"), ExtResource("5_4ovep")])
 metadata/_custom_type_script = "uid://o7y0ws3eog0n"

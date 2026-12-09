@@ -125,7 +125,7 @@ func _on_island_split_off(indices: PackedInt32Array) -> void:
 
 	body.linear_velocity = linear_velocity
 	body.angular_velocity = angular_velocity
-	piece_voxels.apply_state(piece["heat"], piece["fuel"], piece["burning"])
+	piece_voxels.apply_state(piece["heat"], piece["fuel"], piece["burning"], piece["char"])
 
 	dirty = false
 

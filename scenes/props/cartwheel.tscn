@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://g66s58v7cyra"]
+
+[ext_resource type="Script" uid="uid://cby2o1pon7gno" path="res://systems/objects/flammable_body.gd" id="1_1qo4i"]
+[ext_resource type="PackedScene" uid="uid://b2mql8regwthi" path="res://systems/interaction/interaction_component.tscn" id="2_joesc"]
+[ext_resource type="Script" uid="uid://bcnbl7gic32wm" path="res://systems/objects/flammable_voxels.gd" id="3_p0ssn"]
+[ext_resource type="Resource" uid="uid://cw82htrlm7rkg" path="res://assets/wheel.vox" id="4_1qo4i"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_6qx5b"]
+
+[node name="Cartwheel" type="RigidBody3D" unique_id=1924196470]
+mass = 2.0
+script = ExtResource("1_1qo4i")
+
+[node name="InteractionComponent" parent="." unique_id=331697921 node_paths=PackedStringArray("object_ref") instance=ExtResource("2_joesc")]
+object_ref = NodePath("..")
+interaction_type = 1
+
+[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="." unique_id=1643587154]
+multimesh = SubResource("MultiMesh_6qx5b")
+script = ExtResource("3_p0ssn")
+model = ExtResource("4_1qo4i")
+ash_chance = 0.15
