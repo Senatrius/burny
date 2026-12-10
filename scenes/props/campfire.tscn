@@ -71,11 +71,13 @@ fit_collision_shape = NodePath("CollisionShape3D")
 collision_mode = 2
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1027293492]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3508206, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1489038, 0)
 light_color = Color(0.81093174, 0.81503123, 0.7594523, 1)
-light_size = 0.26
+light_size = 0.318
 shadow_enabled = true
 shadow_opacity = 0.74
+omni_range = 122.556
+omni_attenuation = -0.346
 script = ExtResource("3_hocco")
 
 [node name="HeatSource" parent="." unique_id=649628964 node_paths=PackedStringArray("linked_light") instance=ExtResource("4_uw18v")]
@@ -89,4 +91,5 @@ process_material = SubResource("ParticleProcessMaterial_hocco")
 draw_pass_1 = SubResource("BoxMesh_rf75q")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1532839237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 shape = SubResource("CylinderShape3D_t5gdp")

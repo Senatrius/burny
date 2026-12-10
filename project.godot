@@ -226,6 +226,11 @@ run={
 
 joypads/ignore_joypad_on_unfocused_application=true
 
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="snow_wall"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

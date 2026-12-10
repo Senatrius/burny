@@ -6,6 +6,8 @@ const STRIDE := BurnableVoxels.STRIDE
 const COLOR_OFFSET := BurnableVoxels.COLOR_OFFSET
 const CUSTOM_OFFSET := BurnableVoxels.CUSTOM_OFFSET
 
+enum State {FALLING, RESTING, COLLECTING}
+
 @export var capacity: int = 512
 @export var voxel_size: float = 0.05
 @export var gravity: float = 9.8
@@ -23,6 +25,14 @@ const CUSTOM_OFFSET := BurnableVoxels.CUSTOM_OFFSET
 @export var landing_heat_radius: float = 0.1
 @export var landing_heat_scale: float = 0.6
 
+@export_group("Collecting embers")
+@export var collector: Node3D
+@export var collect_height: float = 1.0
+@export var pop_speed: float = 2.5
+@export var collect_speed: float = 9.0
+@export var collect_acceleration: float = 18.0
+@export var collect_distance: float = 0.4
+
 var _pos := PackedVector3Array()
 var _vel := PackedVector3Array()
 var _axis := PackedVector3Array()
@@ -32,6 +42,7 @@ var _floor := PackedFloat32Array()
 var _heat := PackedFloat32Array()
 var _char := PackedFloat32Array()
 var _rest := PackedFloat32Array()
+var _state := PackedByteArray()
 var _active := PackedByteArray()
 var _buffer := PackedFloat32Array()
 var _next := 0
@@ -53,6 +64,7 @@ func _ready() -> void:
 	_heat.resize(capacity)
 	_char.resize(capacity)
 	_rest.resize(capacity)
+	_state.resize(capacity)
 	_active.resize(capacity)
 	_active.fill(0)
 
@@ -82,7 +94,8 @@ func spawn(world_position: Vector3, velocity: Vector3, color: Color, heat: float
 	_pending_floors += 1
 	_heat[i] = heat
 	_char[i] = charred
-	_rest[i] = -1.0
+	_rest[i] = 0.0
+	_state[i] = State.FALLING
 	var b := i * STRIDE + COLOR_OFFSET
 	_buffer[b] = color.r
 	_buffer[b + 1] = color.g
@@ -108,53 +121,78 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
 	if _active_count == 0:
 		return
-	var half := voxel_size * 0.5
+
+	var collect_point := collector.global_position + Vector3.UP * collect_height
+
 	for i in capacity:
 		if _active[i] == 0:
 			continue
-		var p := _pos[i]
-		var v := _vel[i]
+
 		var piece_scale := 1.0
 
-		if _rest[i] < 0.0:
-			v.y -= gravity * delta
-			v *= maxf(0.0, 1.0 - drag * delta)
-			p += v * delta
-			_angle[i] += _spin[i] * delta
-			var floor_y := _floor[i]
-			if not is_nan(floor_y) and p.y - half <= floor_y:
-				p.y = floor_y + half
-				if v.y < -1.0:
-					v.y = -v.y * bounce
-					v.x *= ground_friction
-					v.z *= ground_friction
-					_spin[i] *= 0.5
-				else:
-					v = Vector3.ZERO
-					_rest[i] = 0.0
-					_on_landed(i, p)
-		else:
-			_rest[i] += delta
-			if _rest[i] > rest_time:
-				piece_scale = 1.0 - (_rest[i] - rest_time) / shrink_time
+		match _state[i]:
+			State.FALLING:
+				_fall(i, delta)
+			State.RESTING:
+				_rest[i] += delta
+				piece_scale = 1.0 - maxf(_rest[i] - rest_time, 0.0) / shrink_time
 				if piece_scale <= 0.0:
 					_deactivate(i)
 					continue
+			State.COLLECTING:
+				var to_collector := collect_point - _pos[i]
+				if to_collector.length() < collect_distance:
+					_deactivate(i)
+					continue
+				_vel[i] = _vel[i].move_toward(to_collector.normalized() * collect_speed, collect_acceleration * delta)
+				_pos[i] += _vel[i] * delta
+				_angle[i] += _spin[i] * delta
 
-		_heat[i] -= _heat[i] * cooling * delta
-		_pos[i] = p
-		_vel[i] = v
-		_write(i, p, piece_scale)
+		if _state[i] != State.COLLECTING:
+			_heat[i] -= _heat[i] * cooling * delta
+
+		_write(i, _pos[i], piece_scale)
+
 	multimesh.buffer = _buffer
 
+func _fall(i: int, delta: float) -> void:
+	var half := voxel_size * 0.5
+	var p := _pos[i]
+	var v := _vel[i]
 
-func _on_landed(i: int, p: Vector3) -> void:
+	v.y -= gravity * delta
+	v *= maxf(0.0, 1.0 - drag * delta)
+	p += v * delta
+	_angle[i] += _spin[i] * delta
+
+	if not is_nan(_floor[i]) and p.y - half <= _floor[i]:
+		p.y = _floor[i] + half
+		if v.y < -1.0:
+			v.y = -v.y * bounce
+			v.x *= ground_friction
+			v.z *= ground_friction
+			_spin[i] *= 0.5
+		else:
+			_pos[i] = p
+			_vel[i] = Vector3.ZERO
+			_land(i, p)
+			return
+
+	_pos[i] = p
+	_vel[i] = v
+
+func _land(i: int, p: Vector3) -> void:
 	if _heat[i] < landing_min_heat:
+		_state[i] = State.RESTING
 		return
+
 	for node in get_tree().get_nodes_in_group(BurnableVoxels.HEAT_GROUP):
 		var target := node as BurnableVoxels
 		if target != null and target.is_near(p, landing_heat_radius):
 			target.add_heat_at(p, landing_heat_radius, _heat[i] * landing_heat_scale)
+
+	_state[i] = State.COLLECTING
+	_vel[i] = Vector3.UP * pop_speed
 
 
 func _write(i: int, p: Vector3, piece_scale: float) -> void:

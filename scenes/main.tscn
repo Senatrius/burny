@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://g66s58v7cyra" path="res://scenes/props/cartwheel.tscn" id="5_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://b70les2e2vc5h" path="res://scenes/props/stick.tscn" id="5_stick"]
 [ext_resource type="Script" uid="uid://cjcsbtp6uc7dj" path="res://systems/objects/voxel_pool.gd" id="6_tefeu"]
+[ext_resource type="PackedScene" uid="uid://cbjq37woo53xf" path="res://scenes/snow_wall.tscn" id="7_snow"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sugp2"]
 sky_top_color = Color(0.009769575, 0.014749108, 0.023307472, 1)
@@ -100,7 +101,7 @@ size = Vector3(0.02, 0.01, 0.02)
 environment = SubResource("Environment_tbgi4")
 
 [node name="Player" parent="." unique_id=1371910591 instance=ExtResource("1_o5qli")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37389612, 4.1276016, 2.2031198)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.5, -6.6)
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=888577620]
 
@@ -126,21 +127,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.6, 0.3)
 transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, 1.2, 0.6, -5.7522097)
 
 [node name="Stick" parent="Props" unique_id=1247049403 instance=ExtResource("5_stick")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.6, 0.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.67, 0.6, -7.9)
 
 [node name="Stick2" parent="Props" unique_id=643526331 instance=ExtResource("5_stick")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.9, 0.6, 1.1)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 0.6, -8)
 
 [node name="Stick3" parent="Props" unique_id=2087673052 instance=ExtResource("5_stick")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.75, 0.9775912)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.6, -10.6)
 
 [node name="Cartwheel" parent="Props" unique_id=1924196470 instance=ExtResource("5_o6xl0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3043966, 0.5000019, -6.0600014)
 
-[node name="VoxelPool" type="MultiMeshInstance3D" parent="." unique_id=103608432]
+[node name="VoxelPool" type="MultiMeshInstance3D" parent="." unique_id=103608432 node_paths=PackedStringArray("collector")]
 multimesh = SubResource("MultiMesh_o6xl0")
 script = ExtResource("6_tefeu")
 voxel_size = 0.03
+collector = NodePath("../Player")
 
 [node name="EmberParticles" type="GPUParticles3D" parent="VoxelPool" unique_id=353815838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1400046, 0)
@@ -163,5 +165,10 @@ draw_pass_1 = SubResource("BoxMesh_tefeu")
 [node name="Campfire" parent="." unique_id=1769843255 instance=ExtResource("3_sugp2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1681366, 0.47615075, -8.921102)
 
+[node name="SnowWall" parent="." unique_id=2115922635 node_paths=PackedStringArray("heat_source") instance=ExtResource("7_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1681366, 0.5, -8.921102)
+heat_source = NodePath("../Campfire/HeatSource")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1774752976]
 transform = Transform3D(1, 0, 0, 0, 0.9437651, 0.3306168, 0, -0.3306168, 0.9437651, 0, 8.667212, 0)
+light_energy = 0.0
